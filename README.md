@@ -1,115 +1,146 @@
+<div align="center">
+
 # Modern Portfolio
 
-A single-page developer portfolio built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion** and **Three.js**. It focuses on motion and depth: an interactive 3D globe, a bento-style about grid, animated project cards and an infinite testimonial marquee, all exported as a static site.
+**An animated, single-page developer portfolio with a 3D globe, built with Next.js 14, TypeScript, Tailwind CSS, Framer Motion and Three.js.**
 
-![Next.js](https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-r164-000000?style=flat-square&logo=three.js)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-11-0055FF?style=flat-square&logo=framer&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-14-000000?style=for-the-badge&logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-r164-000000?style=for-the-badge&logo=three.js)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-11-0055FF?style=for-the-badge&logo=framer&logoColor=white)
 
-> **Current portfolio:** this repo is an earlier version. My up-to-date portfolio is at **[osamaayubdev.vercel.app](https://osamaayubdev.vercel.app)** ([source](https://github.com/osamaayub/personalPortfolio)).
+[Current portfolio](https://osamaayubdev.vercel.app) · [Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Roadmap](#roadmap)
+
+</div>
 
 ---
 
-## Highlights
+## Overview
 
-- **3D globe** rendered with `three-globe` through React Three Fiber, with animated arcs between cities (`components/ui/Globe.tsx`, `data/globe.json`).
-- **Bento grid** about section with a responsive CSS grid, a tech-stack marquee and a copy-email button with a Lottie confetti effect.
-- **Animated UI primitives** in `components/ui/`: spotlight hero, text-generate effect, moving-border buttons, 3D pin cards, canvas reveal effect and a floating nav that hides on scroll.
-- **Content separated from layout.** Navigation, grid cards, projects, testimonials, experience and social links all live in one typed data file, `data/index.ts`, so the page can be updated without touching components.
-- **Static export.** `output: "export"` produces plain HTML, CSS and JS that any static host can serve.
-- **Dark and light themes** through `next-themes`, defaulting to the system setting.
+This is an earlier version of my portfolio, built to practise modern front-end techniques: WebGL in React, scroll-driven animation, reusable motion components and a content layer kept separate from the UI. The whole site is exported as static files, so it needs no server and can be hosted on any CDN.
+
+> My current portfolio, with a CMS and an admin dashboard, lives at **[osamaayubdev.vercel.app](https://osamaayubdev.vercel.app)** ([source](https://github.com/osamaayub/personalPortfolio)).
+
+## Features
+
+| | Feature | How it works |
+| --- | --- | --- |
+| 🌍 | **Interactive 3D globe** | `three-globe` rendered through React Three Fiber, with animated arcs between cities. It is loaded with `next/dynamic` and `ssr: false`, so the WebGL bundle never blocks the first paint. |
+| 🧱 | **Bento grid about section** | A responsive CSS grid of cards with a looping tech-stack list and a copy-email button that plays a Lottie confetti animation. |
+| 🧭 | **Floating navigation** | Uses Framer Motion's `useScroll` and `useMotionValueEvent` to hide while scrolling down and reappear on scroll up, with `AnimatePresence` for smooth transitions. |
+| ✨ | **Motion components** | A library of 12 reusable pieces in `components/ui/`: spotlight hero, text-generate effect, moving-border buttons, 3D pin cards, a canvas reveal effect and an infinite marquee with configurable direction and speed. |
+| 🗂️ | **Content as data** | Navigation, cards, projects, testimonials, experience and social links all come from one typed file, `data/index.ts`. Updating the page never means touching a component. |
+| 🌓 | **Theme support** | Class-based dark mode through `next-themes`, following the system setting by default. The design is dark-first. |
+| ⚡ | **Static export** | `output: "export"` produces plain HTML, CSS and JS for Netlify, Vercel, GitHub Pages or any CDN. |
 
 ## Tech stack
 
-| Area | Choice |
+| Layer | Tools |
 | --- | --- |
 | Framework | Next.js 14 (App Router), React 18 |
 | Language | TypeScript |
-| Styling | Tailwind CSS 3, `tailwindcss-animate`, `clsx` + `tailwind-merge` (`utils/cn.ts`) |
-| Motion | Framer Motion 11, Lottie (`react-lottie`) |
-| 3D | Three.js, React Three Fiber, Drei, `three-globe` |
+| Styling | Tailwind CSS 3, `tailwindcss-animate`, `clsx` and `tailwind-merge` (combined in `utils/cn.ts`) |
+| Animation | Framer Motion 11, Lottie |
+| 3D and WebGL | Three.js, React Three Fiber, Drei, `three-globe` |
 | Icons | React Icons, Tabler Icons |
 
-## Project structure
+## Architecture
+
+```mermaid
+flowchart TD
+  D[data/index.ts<br/>typed content] --> S[Section components<br/>Hero, Grid, Projects,<br/>Testimonials, Experience,<br/>Approach, Footer]
+  U[components/ui<br/>motion primitives] --> S
+  S --> P[app/page.tsx]
+  G[Globe.tsx<br/>loaded on the client only] -. next/dynamic .-> U
+  P --> L[app/layout.tsx<br/>font + ThemeProvider]
+  L --> E[Static export<br/>out/]
+```
+
+Three layers keep the code easy to change:
+
+1. **Content** in `data/index.ts`: plain typed objects, no JSX.
+2. **Sections** in `components/`: one file per page section, reading from the content layer.
+3. **Primitives** in `components/ui/`: generic animated building blocks with no page-specific knowledge, reusable in any project.
+
+### Project structure
 
 ```
 app/
-  layout.tsx            Root layout, font and theme provider
-  page.tsx              Page composition: Hero, Grid, Projects, Testimonials, Experience, Approach, Footer
-  globals.css           Tailwind layers and theme tokens
+  layout.tsx           Root layout, Inter font, ThemeProvider
+  page.tsx             Composes the page sections
+  globals.css          Tailwind layers and theme tokens
 components/
-  Hero.tsx, Grid.tsx, RecentProjects.tsx, Testimonial.tsx,
-  Experience.tsx, Approach.tsx, Footer.tsx
-  ui/                   Reusable animated primitives (Globe, BentoGrid, FloatingNav, ...)
+  Hero.tsx  Grid.tsx  RecentProjects.tsx  Testimonial.tsx
+  Experience.tsx  Approach.tsx  Footer.tsx
+  ui/                  Globe, BentoGrid, FloatingNav, Spotlight, MagicButton, ...
 data/
-  index.ts              All page content (single source of truth)
-  globe.json            Country polygons for the globe
-  confetti.json         Lottie animation
-public/                 Images and SVG icons
-utils/cn.ts             Class name helper
+  index.ts             All page content
+  globe.json           Country polygons for the globe
+  confetti.json        Lottie animation
+public/                Images and SVG icons
+utils/cn.ts            Class name helper
 ```
 
 ## Getting started
 
-Requirements: Node.js 18.17 or newer.
+**Requirements:** Node.js 18.17 or newer.
 
 ```bash
 git clone https://github.com/osamaayub/Modern-Portfolio.git
 cd Modern-Portfolio
 npm install
-npm run dev          # http://localhost:3000
+npm run dev
 ```
 
-| Script | What it does |
+Open http://localhost:3000.
+
+| Command | Description |
 | --- | --- |
-| `npm run dev` | Start the development server |
+| `npm run dev` | Start the development server with hot reload |
 | `npm run build` | Build and export the static site to `out/` |
 | `npm run start` | Serve a production build |
 | `npm run lint` | Run ESLint |
 
 ## Customizing
 
-Edit `data/index.ts`:
+Everything visible on the page is in `data/index.ts`:
 
-- `navItems`: links in the floating navigation
-- `gridItems`: the bento grid cards
-- `projects`: title, description, image, tech icons and link for each project
-- `testimonials`, `companies`, `workExperience`: the social proof and experience sections
-- `socialMedia`: footer links
+| Export | Controls |
+| --- | --- |
+| `navItems` | Links in the floating navigation |
+| `gridItems` | The bento grid cards |
+| `projects` | Title, description, image, tech icons and link for each project |
+| `testimonials`, `companies` | Social proof sections |
+| `workExperience` | The experience cards |
+| `socialMedia` | Footer links |
 
-Images referenced there live in `public/`.
+Images referenced there live in `public/`. Theme colours are in `tailwind.config.ts`.
 
 ## Deployment
 
-The build is fully static, so it can be hosted on Netlify, Vercel, GitHub Pages or any CDN:
-
 ```bash
-npm run build        # outputs to out/
+npm run build
 ```
 
-Point the host at the `out/` folder. For GitHub Pages under a project path, also set `basePath` in `next.config.mjs`.
+Upload the generated `out/` folder to any static host. On Netlify or Vercel, set the build command to `npm run build` and the publish directory to `out`. For GitHub Pages under a project path, also set `basePath` in `next.config.mjs`.
 
-## Known issues and next steps
+## Roadmap
 
-I keep this list honest so the repo reflects its real state:
-
-- **Sample content.** The `projects` and `testimonials` entries in `data/index.ts` still contain placeholder content from the course this layout is based on. They should be replaced with real projects before this version is shown publicly.
-- **Type errors are ignored at build time** (`typescript.ignoreBuildErrors: true` in `next.config.mjs`). They should be fixed and the flag removed.
-- **Leftover code to remove:** the Sentry example page and API route (`app/sentry-example-page`, `app/api/sentry-example-api`), an unused `import { url } from "inspector"` in `data/index.ts`, and build output (`index.html`, `index.txt`, `404.html`) committed inside `public/`.
-- **ESLint config** is named `eslintrc.json` and should be `.eslintrc.json` to be picked up.
-- **Not currently deployed.** The old Netlify site is offline and the GitHub Pages workflow was removed.
+- [ ] Replace the sample project and testimonial entries in `data/index.ts` with my own work and real references
+- [ ] Fix TypeScript errors and remove `typescript.ignoreBuildErrors` from `next.config.mjs`
+- [ ] Remove the leftover Sentry example page, API route and `@sentry/nextjs` import in `app/global-error.jsx` (the package is not installed)
+- [ ] Delete the unused `inspector` import in `data/index.ts` and the build output committed to `public/`
+- [ ] Rename `eslintrc.json` to `.eslintrc.json` so ESLint picks it up
+- [ ] Respect `prefers-reduced-motion` in the motion components
+- [ ] Add Open Graph metadata and redeploy
 
 ## Credits
 
-The layout and animated components are based on the [JavaScript Mastery](https://www.youtube.com/@javascriptmastery) Next.js portfolio tutorial and on [Aceternity UI](https://ui.aceternity.com/) components.
+Built by following a JavaScript Mastery tutorial, using components adapted from [Aceternity UI](https://ui.aceternity.com/).
 
 ## Author
 
 **Osama Ayub**, Full-Stack Software Engineer
 
-- Portfolio: [osamaayubdev.vercel.app](https://osamaayubdev.vercel.app)
-- GitHub: [@osamaayub](https://github.com/osamaayub)
-- LinkedIn: [osama-ayub](https://www.linkedin.com/in/osama-ayub/)
-- YouTube: [@osamaayubdev](https://www.youtube.com/@osamaayubdev)
+[Portfolio](https://osamaayubdev.vercel.app) · [GitHub](https://github.com/osamaayub) · [LinkedIn](https://www.linkedin.com/in/osama-ayub/)
