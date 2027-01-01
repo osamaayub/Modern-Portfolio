@@ -129,7 +129,6 @@ Upload the generated `out/` folder to any static host. On Netlify or Vercel, set
 
 - [ ] Replace the sample project and testimonial entries in `data/index.ts` with my own work and real references
 - [ ] Fix TypeScript errors and remove `typescript.ignoreBuildErrors` from `next.config.mjs`
-- [ ] Remove the leftover Sentry example page, API route and `@sentry/nextjs` import in `app/global-error.jsx` (the package is not installed)
 - [ ] Delete the unused `inspector` import in `data/index.ts` and the build output committed to `public/`
 - [ ] Rename `eslintrc.json` to `.eslintrc.json` so ESLint picks it up
 - [ ] Respect `prefers-reduced-motion` in the motion components
